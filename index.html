@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#F7EDEB" />
+    <meta
+      name="description"
+      content="Reservá tu turno de uñas y estética en MP BEAUTY, Alvear 1293, Villa Ballester. Semipermanente manos y pies, radiofrecuencia + punta de diamante. Seña 50%."
+    />
+    <meta property="og:title" content="MP BEAUTY | Turnos para las fiestas" />
+    <meta
+      property="og:description"
+      content="Tus uñas y tu piel listas para las fiestas. Villa Ballester · @beautystudiomdp"
+    />
+    <meta property="og:image" content="./images/trabajo-6-bordeaux.jpg" />
+    <meta property="og:locale" content="es_AR" />
+    <title>MP BEAUTY | Turnos para las fiestas · Villa Ballester</title>
+    <link rel="icon" href="./favicon.png" type="image/png" />
+    <script type="module" crossorigin src="./assets/index-CbuJ2frI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BaEYrPo2.css">
+  </head>
+  <body>
+    <div class="page">
+      <div class="frame">
+        <img
+          class="watermark"
+          src="./images/official-logo-dark.png"
+          alt=""
+          aria-hidden="true"
+        />
+
+        <header class="topbar">
+          <a class="brand-lockup" href="#inicio" aria-label="MP BEAUTY, inicio">
+            <span class="brand-text">
+              <span class="brand-name">MP BEAUTY</span>
+              <span class="brand-sub">Uñas y Estética</span>
+            </span>
+          </a>
+          <a class="topbar-link" href="#reservar">Reservar</a>
+        </header>
+
+        <main>
+          <section class="hero" id="inicio">
+            <p class="eyebrow">Turnos de fiestas · Diciembre</p>
+            <h1>
+              Tus uñas y tu piel listas
+              <em>para las fiestas</em>
+            </h1>
+            <figure class="hero-photo">
+              <img
+                src="./images/trabajo-6-bordeaux.jpg"
+                alt="Uñas semipermanentes bordeaux realizadas en MP BEAUTY"
+                width="900"
+                height="1126"
+              />
+            </figure>
+            <p class="hero-lead">
+              En MP BEAUTY (Villa Ballester) todavía tenemos lugares disponibles
+              para el 26 al 31 de diciembre.
+            </p>
+            <p class="location-badge">Alvear 1293, Villa Ballester</p>
+            <a class="btn btn-primary" href="#reservar">Reservá tu turno</a>
+            <p class="hero-hint">Deslizá para elegir servicios y horario</p>
+          </section>
+
+          <section class="section" id="reservar">
+            <p class="eyebrow">Armá tu turno</p>
+            <h2>Elegí tus tratamientos</h2>
+            <p class="section-lead">
+              Podés reservar 1, 2 o los 3 servicios. Cada uno dura 1 hora y se
+              suman si los combinás.
+            </p>
+
+            <div class="service-list" id="service-list" role="group" aria-label="Tratamientos"></div>
+
+            <div class="summary-card" id="summary-card" hidden>
+              <p class="summary-kicker">Tu resumen</p>
+              <dl class="summary-grid">
+                <div>
+                  <dt>Duración total</dt>
+                  <dd id="sum-duration">—</dd>
+                </div>
+                <div>
+                  <dt>Total</dt>
+                  <dd id="sum-total">—</dd>
+                </div>
+                <div>
+                  <dt>Seña para reservar (50%)</dt>
+                  <dd id="sum-deposit">—</dd>
+                </div>
+                <div>
+                  <dt>Saldo en el estudio</dt>
+                  <dd id="sum-balance">—</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <section class="section" id="horario">
+            <p class="eyebrow">Agenda de fiestas</p>
+            <h2>Elegí día y horario</h2>
+            <p class="section-lead">
+              Los horarios cambian según el día. Elegí la fecha y vas a ver la
+              apertura exacta. Hora Argentina.
+            </p>
+
+            <div class="day-row" id="day-row" role="listbox" aria-label="Días disponibles"></div>
+            <p class="day-hours" id="day-hours" hidden></p>
+            <p class="day-note" id="day-note" hidden></p>
+
+            <div class="time-block">
+              <p class="field-label" id="time-label">Horarios disponibles</p>
+              <div class="time-grid" id="time-grid" role="listbox" aria-labelledby="time-label"></div>
+              <p class="empty-note" id="time-empty">
+                Primero elegí al menos un tratamiento y un día.
+              </p>
+            </div>
+
+            <label class="name-field" for="client-name">
+              <span>Tu nombre <em>(opcional)</em></span>
+              <input
+                id="client-name"
+                name="client-name"
+                type="text"
+                maxlength="60"
+                autocomplete="name"
+                placeholder="Así te saludamos por WhatsApp"
+              />
+            </label>
+          </section>
+
+          <section class="section confirm-section" id="confirmar">
+            <p class="eyebrow">Seña y confirmación</p>
+            <h2>Reservá con el 50%</h2>
+            <p class="section-lead">
+              Transferí la seña a Mercado Pago y mandanos el comprobante por
+              WhatsApp. El turno queda reservado
+              <strong>2 horas</strong> hasta que llegue el comprobante.
+            </p>
+
+            <div class="deposit-card">
+              <p class="deposit-label">Seña para confirmar</p>
+              <p class="deposit-amount" id="deposit-amount">$0</p>
+              <p class="deposit-help">Alias de Mercado Pago</p>
+              <div class="alias-row">
+                <code id="alias-value">Importadosmpok</code>
+                <button class="btn btn-ghost" type="button" id="copy-alias">
+                  Copiar alias
+                </button>
+              </div>
+            </div>
+
+            <div class="message-card">
+              <p class="field-label">Mensaje listo para enviar</p>
+              <pre id="booking-message">Elegí servicios, día y horario para armar tu mensaje.</pre>
+              <button class="btn btn-ghost btn-block" type="button" id="copy-message">
+                Copiar mensaje de reserva
+              </button>
+            </div>
+
+            <button class="btn btn-primary btn-block" type="button" id="confirm-whatsapp">
+              Confirmar turno por WhatsApp
+            </button>
+            <p class="fine-print">
+              Al tocar el botón copiamos el mensaje y abrimos WhatsApp. Si el
+              chat no se abre solo, pegá el mensaje y envialo.
+            </p>
+          </section>
+
+          <section class="section" id="trabajos">
+            <p class="eyebrow">Trabajos reales</p>
+            <h2>Así quedan en el estudio</h2>
+            <p class="section-lead">Deslizá para ver más trabajos de MP BEAUTY.</p>
+            <div class="gallery" id="gallery"></div>
+          </section>
+
+          <section class="section" id="pasos">
+            <p class="eyebrow">Cómo reservar</p>
+            <h2>Tres pasos y listo</h2>
+            <ol class="steps">
+              <li>
+                <span class="step-num">1</span>
+                <div>
+                  <strong>Elegí servicios y horario</strong>
+                  <p>Armá tu turno en esta página, con duración y seña al instante.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <div>
+                  <strong>Transferí el 50% a Importadosmpok</strong>
+                  <p>La seña confirma tu lugar. El saldo lo abonás en el estudio.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <div>
+                  <strong>Mandá el comprobante por WhatsApp y listo</strong>
+                  <p>Tenés 2 horas para enviar la seña y dejar el turno confirmado.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <section class="section" id="ubicacion">
+            <p class="eyebrow">Dónde estamos</p>
+            <h2>Villa Ballester</h2>
+            <div class="location-card">
+              <p class="location-address">Alvear 1293<br />Villa Ballester, Buenos Aires</p>
+              <p class="location-hours">Turnos de fiestas del 26 al 31 de diciembre. El horario de cada día se muestra al reservar.</p>
+              <a
+                class="btn btn-primary"
+                href="https://www.google.com/maps/search/?api=1&query=Alvear%201293%2C%20Villa%20Ballester%2C%20Buenos%20Aires"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Cómo llegar
+              </a>
+            </div>
+          </section>
+        </main>
+
+        <footer class="footer">
+          <img
+            class="footer-logo"
+            src="./images/official-logo-dark.png"
+            alt=""
+            width="72"
+            height="62"
+          />
+          <p class="footer-brand">MP BEAUTY | Citas &amp; Reservas</p>
+          <a href="https://www.instagram.com/beautystudiomdp/" target="_blank" rel="noopener noreferrer">
+            @beautystudiomdp
+          </a>
+          <p>Villa Ballester</p>
+        </footer>
+      </div>
+    </div>
+
+    <div class="sticky-bar" id="sticky-bar">
+      <div class="sticky-copy">
+        <span id="sticky-title">Turnos de fiestas</span>
+        <strong id="sticky-detail">Elegí tu horario</strong>
+      </div>
+      <a class="btn btn-primary" href="#reservar" id="sticky-cta">Reservar</a>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  </body>
+</html>
