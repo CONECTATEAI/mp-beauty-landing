@@ -1,0 +1,8 @@
+:HL["/mp-beauty-landing/_next/static/chunks/2e1fg81km__ac.css","style"]
+:HL["/mp-beauty-landing/_next/static/media/92zatBhPNqw73oTd4g-s.p.2_4ymh7gr-8lu.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/mp-beauty-landing/_next/static/media/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo-s.p.2032dh-6muz7g.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/mp-beauty-landing/_next/static/media/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK-s.p.0jvcp-grhfvvq.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/mp-beauty-landing/images/logo-claro.webp","image"]
+:HL["/mp-beauty-landing/images/frasco-cerrado.webp","image",{"fetchPriority":"high"}]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"H1kPBSuzihITLwc6aLw2g","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
