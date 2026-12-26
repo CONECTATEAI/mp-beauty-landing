@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,93209,a=>{"use strict";a.s(["f",0,a=>"/mp-beauty-landing/"+a.replace(/^\.?\//,"")])},38630,a=>{a.v(b=>Promise.all(["static/chunks/0zbz-e8qiapf8.js","static/chunks/0dkc28ni2hjue.js"].map(b=>a.l(b))).then(()=>b(78270)))}]);
