@@ -1,6 +1,6 @@
 /**
  * Datos del estudio. Editá este archivo para cambiar precios, seña,
- * horarios de fiestas o links. Después volvé a hacer `npm run build`
+ * horarios habituales o links. Después volvé a hacer `npm run build`
  * para generar el sitio. El aviso de turnos se edita en public/aviso.json.
  *
  * Más adelante se puede conectar un webhook de n8n / Google Calendar
@@ -35,7 +35,7 @@ export interface DaySchedule {
   date: string;
   chip: string;
   label: string;
-  /** Una o más franjas. El miércoles 30 tiene corte al mediodía/tarde. */
+  /** Una o más franjas de atención. */
   windows: TimeWindow[];
   note?: string;
 }
@@ -68,7 +68,14 @@ export interface BusinessConfig {
    */
   availabilityWebhookUrl: string;
   services: Service[];
-  holidayDays: DaySchedule[];
+  /** Horario habitual semanal (hora Argentina). 0 = domingo, 1 = lunes, ..., 6 = sábado. [] = cerrado. */
+  weeklySchedule: Record<number, TimeWindow[]>;
+  /** Primer día del horario habitual */
+  bookingStartDate: string;
+  /** Cantidad de días corridos que se muestran, empezando por hoy */
+  bookingWindowDays: number;
+  /** Días cerrados: feriados, vacaciones u otros. Formato "AAAA-MM-DD". */
+  closedDates: string[];
   gallery: GalleryItem[];
 }
 
@@ -153,54 +160,22 @@ export const business: BusinessConfig = {
       excludes: ["lifting"],
     },
   ],
-  holidayDays: [
-    {
-      id: "2026-12-26",
-      date: "2026-12-26",
-      chip: "Sáb 26",
-      label: "Sábado 26/12",
-      windows: [{ open: "10:00", close: "20:00" }],
-    },
-    {
-      id: "2026-12-27",
-      date: "2026-12-27",
-      chip: "Dom 27",
-      label: "Domingo 27/12",
-      windows: [{ open: "14:00", close: "20:00" }],
-    },
-    {
-      id: "2026-12-28",
-      date: "2026-12-28",
-      chip: "Lun 28",
-      label: "Lunes 28/12",
-      windows: [{ open: "16:00", close: "21:00" }],
-    },
-    {
-      id: "2026-12-29",
-      date: "2026-12-29",
-      chip: "Mar 29",
-      label: "Martes 29/12",
-      windows: [{ open: "10:00", close: "16:00" }],
-    },
-    {
-      id: "2026-12-30",
-      date: "2026-12-30",
-      chip: "Mié 30",
-      label: "Miércoles 30/12",
-      windows: [
-        { open: "10:00", close: "15:30" },
-        { open: "20:00", close: "23:00" },
-      ],
-      note: "Cerrado de 15:30 a 20:00",
-    },
-    {
-      id: "2026-12-31",
-      date: "2026-12-31",
-      chip: "Jue 31",
-      label: "Jueves 31/12",
-      windows: [{ open: "09:00", close: "17:00" }],
-    },
-  ],
+  weeklySchedule: {
+    0: [], // Domingo: cerrado
+    1: [{ open: "10:00", close: "20:00" }], // Lunes
+    2: [{ open: "10:00", close: "20:00" }], // Martes
+    3: [{ open: "10:00", close: "20:00" }], // Miércoles
+    4: [{ open: "10:00", close: "20:00" }], // Jueves
+    5: [{ open: "10:00", close: "20:00" }], // Viernes
+    6: [{ open: "10:00", close: "20:00" }], // Sábado
+  },
+  bookingStartDate: "2027-01-01",
+  // 31 días corridos: así, desde el 1/1 se puede reservar todo enero, incluido el 31.
+  bookingWindowDays: 31,
+  // Agregá acá los días en que no atienden, entre comillas y separados por comas.
+  // Formato "año-mes-día". Ejemplo: ["2027-01-01", "2027-02-08"].
+  // Vacío = se atiende siempre según el horario semanal.
+  closedDates: [],
   gallery: [
     {
       src: "./images/trabajo-6-bordeaux.webp",

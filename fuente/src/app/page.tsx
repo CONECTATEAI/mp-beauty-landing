@@ -54,7 +54,7 @@ export default function Page() {
             <h1 className="titular">
               <span className="linea"><span>Tus uñas y</span></span>{" "}
               <span className="linea"><span>tu piel listas</span></span>{" "}
-              <span className="linea"><em>para las fiestas</em></span>
+              <span className="linea"><em>para tus metas</em></span>
             </h1>
           </div>
 

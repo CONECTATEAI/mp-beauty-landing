@@ -1,6 +1,10 @@
-import { business } from "../src/data/business.ts";
+import { business, type ServiceId } from "../src/data/business.ts";
+import { generateBookingDays } from "../src/lib/agenda.ts";
+import { ahoraEn, sinPasados } from "../src/lib/reloj.ts";
 import {
+  buildWhatsAppMessage,
   durationLabel,
+  parseTimeToMinutes,
   formatDayHours,
   generateStartTimes,
   summarizeBooking,
@@ -45,127 +49,100 @@ assert(all.total === 70000, "combo completo $70.000");
 assert(all.deposit === 35000, "seña combo $35.000");
 assert(all.balance === 35000, "saldo combo $35.000");
 
-const [saturday, sunday, monday, tuesday, wednesday, thursday] = business.holidayDays;
+const config = { ...business, closedDates: [] };
+const january = generateBookingDays(config, "2027-01-01");
+const dayOf = (date: string) => {
+  const found = january.find((day) => day.date === date);
+  if (!found) throw new Error("Falta el día " + date);
+  return found;
+};
+const friday = dayOf("2027-01-01");
+const saturday = dayOf("2027-01-02");
 
-assert(formatDayHours(saturday) === "10:00 a 20:00", "horario sábado");
-assert(formatDayHours(sunday) === "14:00 a 20:00", "horario domingo");
-assert(formatDayHours(monday) === "16:00 a 21:00", "horario lunes");
-assert(formatDayHours(tuesday) === "10:00 a 16:00", "horario martes");
-assert(
-  formatDayHours(wednesday) === "10:00 a 15:30 y 20:00 a 23:00",
-  "horario miércoles partido",
-);
-assert(formatDayHours(thursday) === "09:00 a 17:00", "horario jueves");
+assert(friday.label === "Viernes 01/01", "primer día: viernes 1 de enero, abierto");
+assert(january.length === 26, "enero 2027: 31 días menos 5 domingos");
+assert(january.at(-1)?.date === "2027-01-30", "enero completo");
+assert(january.every((day) => formatDayHours(day) === "10:00 a 20:00"), "horario habitual 10:00 a 20:00");
+
+for (const start of ["2027-01-01", "2027-01-03", "2027-01-20", "2027-02-28", "2027-12-25", "2028-02-28"]) {
+  const days = generateBookingDays(config, start);
+  const [y, m, d] = start.split("-").map(Number);
+  const expected: string[] = [];
+  for (let i = 0; i < business.bookingWindowDays; i++) {
+    const date = new Date(Date.UTC(y, m - 1, d + i));
+    if (date.getUTCDay() !== 0) expected.push(date.toISOString().slice(0, 10));
+  }
+  same(days.map((day) => day.date), expected, "agenda móvil desde " + start);
+}
+assert(business.bookingWindowDays >= 31, "al menos 31 días disponibles");
+assert(generateBookingDays(config, "2028-02-28").some((day) => day.date === "2028-02-29"), "año bisiesto");
+same(generateBookingDays(config, "2026-12-31").map((day) => day.date), january.map((day) => day.date), "antes de enero ofrece desde el 1/1");
+
+const closed = generateBookingDays({ ...business, closedDates: ["2027-01-01", "2027-01-15"] }, "2027-01-01");
+same(closed.map((day) => day.date), january.filter((day) => !["2027-01-01", "2027-01-15"].includes(day.date)).map((day) => day.date), "fechas cerradas");
 
 same(
   generateStartTimes(business, saturday, 1),
   ["10:00", "11:15", "12:30", "13:45", "15:00", "16:15", "17:30", "18:45"],
-  "grilla sábado 1 h",
-);
-same(
-  generateStartTimes(business, sunday, 1),
-  ["14:00", "15:15", "16:30", "17:45", "19:00"],
-  "grilla domingo 1 h",
-);
-same(
-  generateStartTimes(business, monday, 1),
-  ["16:00", "17:15", "18:30", "19:45"],
-  "grilla lunes 1 h",
-);
-same(
-  generateStartTimes(business, tuesday, 1),
-  ["10:00", "11:15", "12:30", "13:45", "15:00"],
-  "grilla martes 1 h",
-);
-same(
-  generateStartTimes(business, wednesday, 1),
-  ["10:00", "11:15", "12:30", "13:45", "20:00", "21:15"],
-  "grilla miércoles 1 h",
-);
-same(
-  generateStartTimes(business, thursday, 1),
-  ["09:00", "10:15", "11:30", "12:45", "14:00", "15:15"],
-  "grilla jueves 1 h",
+  "grilla base 1 h",
 );
 
-const mondayDouble = generateStartTimes(business, monday, 2);
-assert(mondayDouble.includes("19:00"), "lunes DOBLE llega hasta 19:00");
-assert(mondayDouble.at(-1) === "19:00", "lunes DOBLE último inicio 19:00");
-assert(!mondayDouble.includes("19:45"), "lunes DOBLE no arranca 19:45");
-
-const mondayTriple = generateStartTimes(business, monday, 3);
-assert(mondayTriple.includes("18:00"), "lunes TRIPLE llega hasta 18:00");
-assert(mondayTriple.at(-1) === "18:00", "lunes TRIPLE último inicio 18:00");
-
-const wednesdayDouble = generateStartTimes(business, wednesday, 2);
-assert(
-  wednesdayDouble.every((slot) => slot < "15:30" || slot >= "20:00"),
-  "miércoles DOBLE no cruza el cierre",
-);
-assert(!wednesdayDouble.includes("13:45"), "miércoles DOBLE no arranca 13:45");
-assert(wednesdayDouble.includes("13:30"), "miércoles DOBLE puede terminar 15:30");
-assert(wednesdayDouble.includes("21:00"), "miércoles DOBLE noche hasta 21:00");
-assert(!wednesdayDouble.includes("21:15"), "miércoles DOBLE no arranca 21:15");
-
-const wednesdayTriple = generateStartTimes(business, wednesday, 3);
-assert(wednesdayTriple.includes("12:30"), "miércoles TRIPLE mañana hasta 12:30");
-assert(wednesdayTriple.includes("20:00"), "miércoles TRIPLE noche 20:00");
-assert(!wednesdayTriple.includes("21:15"), "miércoles TRIPLE no entra de noche tarde");
-
-const blocked = generateStartTimes(business, saturday, 1, [
-  { date: "2026-12-26", start: "10:00", end: "11:00" },
-]);
-assert(!blocked.includes("10:00"), "bloque ocupado saca 10:00");
-assert(blocked.includes("11:15"), "el siguiente turno de la grilla sigue libre");
-
-
-const lifting = summarizeBooking(business, ["lifting"]);
-assert(lifting.durationHours === 0.75, "lifting = 45 min");
-assert(lifting.durationText === "45 min", "etiqueta lifting 45 min");
-assert(lifting.total === 20000, "lifting $20.000");
-assert(lifting.deposit === 10000, "seña lifting $10.000");
-
-const comboCejas = summarizeBooking(business, ["combo-cejas"]);
-assert(comboCejas.durationHours === 1.5, "combo cejas + lifting = 1 h 30 min");
-assert(comboCejas.durationText === "1 h 30 min", "etiqueta combo 1 h 30 min");
-assert(comboCejas.total === 30000, "combo cejas $30.000");
-assert(comboCejas.deposit === 15000, "seña combo cejas $15.000");
-
-const comboManos = summarizeBooking(business, ["combo-cejas", "manos"]);
-assert(comboManos.durationHours === 2.5, "combo cejas + manos = 2 h 30 min");
-assert(comboManos.durationText === "2 h 30 min", "etiqueta combo cejas + manos");
+const combinations: [ServiceId[], number][] = [
+  [["manos"], 1],
+  [["pies"], 1],
+  [["facial"], 0.5],
+  [["lifting"], 0.75],
+  [["combo-cejas"], 1.5],
+  [["manos", "pies"], 2],
+  [["manos", "pies", "facial"], 2.5],
+  [["manos", "pies", "combo-cejas", "facial"], 4],
+];
+for (const [ids, duration] of combinations) {
+  const summary = summarizeBooking(business, ids);
+  assert(summary.durationHours === duration, "duración " + ids.join("+"));
+  const starts = generateStartTimes(business, friday, summary.durationHours);
+  assert(starts.length > 0, "hay horarios para " + ids.join("+"));
+  assert(starts.every((slot) => parseTimeToMinutes(slot) >= 600 && parseTimeToMinutes(slot) + duration * 60 <= 1200), "termina antes del cierre: " + ids.join("+"));
+  if (duration > 1) assert(parseTimeToMinutes(starts.at(-1)!) + duration * 60 === 1200, "último inicio de combo: " + ids.join("+"));
+}
 
 same(
   generateStartTimes(business, saturday, 1.5),
   ["10:00", "11:15", "12:30", "13:45", "15:00", "16:15", "17:30", "18:30"],
-  "grilla sábado combo 1 h 30 min",
+  "grilla combo 1 h 30 min",
 );
-assert(!generateStartTimes(business, saturday, 1.5).includes("18:45"), "sábado combo no termina después de 20:00");
+assert(generateStartTimes(business, friday, 2).at(-1) === "18:00", "DOBLE último inicio 18:00");
+assert(generateStartTimes(business, friday, 3).at(-1) === "17:00", "TRIPLE último inicio 17:00");
 
-same(
-  generateStartTimes(business, sunday, 1.5),
-  ["14:00", "15:15", "16:30", "17:45", "18:30"],
-  "grilla domingo combo 1 h 30 min",
-);
-same(
-  generateStartTimes(business, monday, 1.5),
-  ["16:00", "17:15", "18:30", "19:30"],
-  "grilla lunes combo 1 h 30 min",
-);
-same(
-  generateStartTimes(business, tuesday, 1.5),
-  ["10:00", "11:15", "12:30", "13:45", "14:30"],
-  "grilla martes combo 1 h 30 min",
-);
-same(
-  generateStartTimes(business, wednesday, 1.5),
-  ["10:00", "11:15", "12:30", "13:45", "14:00", "20:00", "21:15", "21:30"],
-  "grilla miércoles combo 1 h 30 min",
-);
-same(
-  generateStartTimes(business, thursday, 1.5),
-  ["09:00", "10:15", "11:30", "12:45", "14:00", "15:15", "15:30"],
-  "grilla jueves combo 1 h 30 min",
-);
+const splitDay = {
+  ...friday,
+  windows: [
+    { open: "10:00", close: "15:30" },
+    { open: "20:00", close: "23:00" },
+  ],
+};
+const splitDouble = generateStartTimes(business, splitDay, 2);
+assert(splitDouble.every((slot) => slot <= "13:30" || (slot >= "20:00" && slot <= "21:00")), "un turno no cruza dos franjas");
+
+const blocked = generateStartTimes(business, saturday, 1, [
+  { date: "2027-01-02", start: "10:00", end: "11:00" },
+]);
+assert(!blocked.includes("10:00"), "bloque ocupado saca 10:00");
+assert(blocked.includes("11:15"), "el siguiente turno de la grilla sigue libre");
+
+// 02:30 UTC del 1/1 todavía es 23:30 del 31/12 en Argentina.
+const beforeYear = ahoraEn(business.timezone, new Date("2027-01-01T02:30:00Z"));
+assert(beforeYear.fecha === "2026-12-31" && beforeYear.minutos === 23 * 60 + 30, "zona horaria Argentina");
+const midday = ahoraEn(business.timezone, new Date("2027-01-01T15:30:00Z"));
+const baseSlots = generateStartTimes(business, friday, 1);
+same(sinPasados(baseSlots, friday, midday), ["13:45", "15:00", "16:15", "17:30", "18:45"], "saca horarios pasados o actuales");
+same(sinPasados(baseSlots, saturday, midday), generateStartTimes(business, saturday, 1), "mañana conserva todos los horarios");
+same(sinPasados(generateStartTimes(business, saturday, 1), friday, { fecha: "2027-01-02", minutos: 0 }), [], "día pasado sin horarios");
+same(sinPasados(baseSlots, friday, { fecha: "2027-01-01", minutos: 20 * 60 }), [], "después del cierre sin horarios");
+
+const message = buildWhatsAppMessage({ config: business, summary: all, day: friday, startTime: "10:00", clientName: "Prueba" });
+for (const text of ["Día: Viernes 01/01", "Horario: 10:00 hs", "Total: $70.000", "Seña 50%: $35.000", "Saldo en el estudio: $35.000", "Alias Mercado Pago: Importadosmpok"]) {
+  assert(message.includes(text), "mensaje de reserva incluye " + text);
+}
 
 console.log("check-booking: ok");

@@ -18,6 +18,10 @@ La página lee ese archivo al abrirse: una vez publicada, se puede editar direct
 ## Precios, servicios, días y horarios
 
 `src/data/business.ts`. Después hay que correr `npm run build`.
+
+- `weeklySchedule`: horario habitual de cada día (0 = domingo, 1 = lunes, ..., 6 = sábado). Una lista vacía significa cerrado.
+- `bookingWindowDays`: cantidad de días corridos que se ofrecen desde hoy (hora Argentina). La agenda se actualiza sola.
+- `closedDates`: fechas en las que no se atiende, por ejemplo feriados o vacaciones. Por defecto está vacía. Ejemplo: `closedDates: ["2027-01-01", "2027-02-08"]`.
 La lógica de turnos (`src/lib/booking.ts`) es la misma de la landing anterior.
 
 ## Comandos

@@ -1,7 +1,7 @@
 {
   "mostrar": true,
-  "mostrarHasta": "2026-12-31",
-  "aviso": "Turnos del 26 al 31/12",
-  "bajada": "En MP BEAUTY (Villa Ballester) todavía tenemos lugares disponibles para el 26 al 31 de diciembre.",
-  "ubicacion": "Turnos de fiestas del 26 al 31 de diciembre. El horario de cada día se muestra al reservar."
+  "mostrarHasta": "",
+  "aviso": "Turnos de lunes a sábado",
+  "bajada": "En MP BEAUTY (Villa Ballester) te esperamos de lunes a sábado, de 10:00 a 20:00 hs. Elegí tu turno.",
+  "ubicacion": "Lunes a sábado de 10:00 a 20:00 hs. Domingos cerrado."
 }

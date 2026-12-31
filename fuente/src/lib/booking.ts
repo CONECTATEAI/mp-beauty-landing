@@ -111,7 +111,7 @@ function windowStartTimes(
   }
 
   // En combos, el último inicio posible es cierre menos duración
-  // (Lun 28: DOBLE hasta 19:00, TRIPLE hasta 18:00).
+  // (cierre 20:00: DOBLE hasta 18:00, TRIPLE hasta 17:00).
   if (durationHours > 1) {
     const lastStart = close - duration;
     if (lastStart >= open) starts.add(lastStart);

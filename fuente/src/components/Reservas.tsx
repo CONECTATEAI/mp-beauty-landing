@@ -13,6 +13,7 @@ import {
   summarizeBooking,
   type BusyBlock,
 } from "@/lib/booking";
+import { generateBookingDays, monthLabel } from "@/lib/agenda";
 import { asset } from "@/lib/asset";
 import { ahoraEn, sinPasados } from "@/lib/reloj";
 
@@ -69,7 +70,13 @@ export default function Reservas() {
     const leer = () => setAhora(ahoraEn(business.timezone));
     leer();
     const id = window.setInterval(leer, 30_000);
-    return () => window.clearInterval(id);
+    document.addEventListener("visibilitychange", leer);
+    window.addEventListener("focus", leer);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", leer);
+      window.removeEventListener("focus", leer);
+    };
   }, []);
 
   useEffect(() => {
@@ -94,6 +101,23 @@ export default function Reservas() {
     window.addEventListener("scroll", ver, { passive: true });
     return () => window.removeEventListener("scroll", ver);
   }, []);
+
+  // Se generan en el navegador para que siempre partan de la fecha actual.
+  const fechaActual = ahora?.fecha;
+  const dias = useMemo(
+    () => (fechaActual ? generateBookingDays(business, fechaActual) : []),
+    [fechaActual],
+  );
+  const meses = useMemo(() => {
+    const gruposMes = new Map<string, DaySchedule[]>();
+    for (const item of dias) {
+      const mes = item.date.slice(0, 7);
+      const grupo = gruposMes.get(mes);
+      if (grupo) grupo.push(item);
+      else gruposMes.set(mes, [item]);
+    }
+    return [...gruposMes.values()];
+  }, [dias]);
 
   const resumen = useMemo(() => summarizeBooking(business, elegidos), [elegidos]);
   const hay = resumen.services.length > 0;
@@ -138,7 +162,7 @@ export default function Reservas() {
 
   const barraEstado =
     lista && dia
-      ? { titulo: `${dia.chip} · ${horaValida} hs`, detalle: `Seña ${plata(resumen.deposit)}`, boton: "Confirmar", destino: "" }
+      ? { titulo: `${dia.label} · ${horaValida} hs`, detalle: `Seña ${plata(resumen.deposit)}`, boton: "Confirmar", destino: "" }
       : hay
         ? {
             titulo: `${resumen.durationText} · ${plata(resumen.total)}`,
@@ -146,7 +170,7 @@ export default function Reservas() {
             boton: dia ? "Horario" : "Elegir día",
             destino: "#horario",
           }
-        : { titulo: "Turnos de fiestas", detalle: "Elegí tu horario", boton: "Reservar", destino: "#servicios" };
+        : { titulo: "Turnos de lunes a sábado", detalle: "Elegí tu horario", boton: "Reservar", destino: "#servicios" };
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -196,12 +220,12 @@ export default function Reservas() {
         <section id="reservar" className="seccion reserva">
           <div className="contenedor reserva-grilla">
             <div className="min-w-0">
-              <p className="antetitulo">Agenda de fiestas</p>
+              <p className="antetitulo">Turnos de lunes a sábado</p>
               <h2 className="titulo">
                 Elegí día <em>y horario</em>
               </h2>
               <p className="bajada">
-                Los horarios cambian según el día. Elegí la fecha y vas a ver la apertura exacta. Hora Argentina.
+                Atendemos de lunes a sábado de 10:00 a 20:00. Los domingos no atendemos. Elegí la fecha que prefieras. Hora Argentina.
               </p>
 
               <fieldset className="bloque">
@@ -230,30 +254,54 @@ export default function Reservas() {
 
               <fieldset className="bloque" id="horario">
                 <legend>Día</legend>
-                <div className="dias">
-                  {business.holidayDays.map((item) => {
-                    const [nombreDia, numero] = item.chip.split(" ");
-                    const paso = ahora ? item.date < ahora.fecha : false;
-                    return (
-                      <m.button
-                        key={item.id}
-                        type="button"
-                        whileTap={{ scale: 0.94 }}
-                        className="dia"
-                        aria-pressed={dia?.id === item.id}
-                        aria-label={item.label}
-                        disabled={paso}
-                        onClick={() => {
-                          setDia(item);
-                          setHora(null);
-                        }}
-                      >
-                        <span>{nombreDia}</span>
-                        <b>{numero}</b>
-                      </m.button>
-                    );
-                  })}
-                </div>
+                {!ahora && <p className="vacio">Cargando días disponibles…</p>}
+                {ahora && dias.length === 0 && (
+                  <p className="vacio">No hay días disponibles por ahora. Consultanos por WhatsApp.</p>
+                )}
+                {meses.map((grupo) => (
+                  <div className="dias-mes" key={grupo[0].date.slice(0, 7)}>
+                    <p className="dias-mes-nombre">{monthLabel(grupo[0].date)}</p>
+                    <div className="dias">
+                      {grupo.map((item) => {
+                        const [nombreDia, numero] = item.chip.split(" ");
+                        const sinHorarioHoy =
+                          ahora !== null &&
+                          item.date === ahora.fecha &&
+                          sinPasados(
+                            generateStartTimes(
+                              business,
+                              item,
+                              hay
+                                ? resumen.durationHours
+                                : Math.min(...business.services.map((s) => s.durationHours)),
+                              ocupados,
+                            ),
+                            item,
+                            ahora,
+                          ).length === 0;
+                        const paso = (ahora ? item.date < ahora.fecha : false) || sinHorarioHoy;
+                        return (
+                          <m.button
+                            key={item.id}
+                            type="button"
+                            whileTap={{ scale: 0.94 }}
+                            className="dia"
+                            aria-pressed={dia?.id === item.id}
+                            aria-label={item.label}
+                            disabled={paso}
+                            onClick={() => {
+                              setDia(item);
+                              setHora(null);
+                            }}
+                          >
+                            <span>{nombreDia}</span>
+                            <b>{numero}</b>
+                          </m.button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
                 {dia && (
                   <p className="dia-detalle">
                     <strong>{dia.label}</strong> {formatDayHours(dia)}
@@ -323,7 +371,7 @@ export default function Reservas() {
               </ul>
               <dl aria-live="polite">
                 <Dato titulo="Duración total" valor={hay ? resumen.durationText : "—"} id="sum-duration" />
-                <Dato titulo="Día y horario" valor={dia && horaValida ? `${dia.chip} · ${horaValida} hs` : "—"} id="sum-when" />
+                <Dato titulo="Día y horario" valor={dia && horaValida ? `${dia.label} · ${horaValida} hs` : "—"} id="sum-when" />
                 <Dato titulo="Total" valor={hay ? plata(resumen.total) : "—"} id="sum-total" />
                 <Dato titulo="Seña para reservar (50%)" valor={hay ? plata(resumen.deposit) : "—"} id="sum-deposit" fuerte />
                 <Dato titulo="Saldo en el estudio" valor={hay ? plata(resumen.balance) : "—"} id="sum-balance" />

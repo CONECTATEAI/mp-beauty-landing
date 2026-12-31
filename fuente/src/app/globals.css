@@ -259,6 +259,8 @@ html:not(.con-3d) .escena-respaldo { height: 44svh; }
 .dia span { font-size: 0.97rem; line-height: 1.2; }
 .dia b { font-family: var(--font-serif); font-size: 1.95rem; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
 .dia:disabled { opacity: 0.38; cursor: not-allowed; text-decoration: line-through; }
+.dias-mes + .dias-mes { margin-top: 22px; }
+.dias-mes-nombre { margin: 0 0 10px; font-family: var(--font-serif); font-size: 1.45rem; font-weight: 600; line-height: 1.1; color: var(--bordo-700); }
 .dia-detalle { margin: 15px 0 0; color: var(--tinta-2); }
 .dia-detalle strong { font-weight: 500; color: var(--tinta); }
 .dia-detalle span { display: block; color: var(--oro-hondo); }

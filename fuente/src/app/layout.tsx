@@ -20,13 +20,13 @@ const jost = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://conectateai.github.io"),
-  title: "MP BEAUTY | Turnos para las fiestas · Villa Ballester",
+  title: "MP BEAUTY | Turnos de lunes a sábado · Villa Ballester",
   description:
     "Reservá tu turno en MP BEAUTY, Alvear 1293, Villa Ballester. Semipermanente manos y pies, radiofrecuencia + punta de diamante, lifting de pestañas y laminado y perfilado + lifting. Seña 50%.",
   icons: { icon: asset("favicon.png") },
   openGraph: {
-    title: "MP BEAUTY | Turnos para las fiestas",
-    description: "Tus uñas y tu piel listas para las fiestas. Villa Ballester · @beautystudiomdp",
+    title: "MP BEAUTY | Turnos de lunes a sábado",
+    description: "Tus uñas y tu piel listas para tus metas. Villa Ballester · @beautystudiomdp",
     images: [asset("images/compartir.jpg")],
     locale: "es_AR",
     type: "website",
